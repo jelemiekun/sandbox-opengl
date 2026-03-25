@@ -23,7 +23,7 @@ bool Sandbox::init() {
   return initSuccess;
 }
 
-void Sandbox::handleInput(const SDL_Event &event) {
+void Sandbox::handleInput(const SDL_Event &event, SDL_Window *window) {
   // Your code here...
 
   //

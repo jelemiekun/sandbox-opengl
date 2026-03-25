@@ -208,7 +208,7 @@ void Engine::handleInput() {
       m_WindowHeight = event.window.data2;
     }
 
-    Sandbox::handleInput(event);
+    Sandbox::handleInput(event, m_Window);
 
     ImGui_ImplSDL2_ProcessEvent(&event);
   }
