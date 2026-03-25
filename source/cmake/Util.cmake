@@ -106,7 +106,6 @@ function(link_all)
   message(STATUS "Bullet libraries: ${BULLET_LIBRARIES}")
 
   target_link_libraries(ShaderExe PUBLIC spdlog::spdlog SDL2::SDL2 Engine)
-
   target_link_libraries(Engine PUBLIC SDL2::SDL2 glad UI Physics Logger Sandbox)
   target_link_libraries(Camera PUBLIC SDL2::SDL2 glad glm::glm)
   target_link_libraries(imgui PUBLIC SDL2::SDL2)
@@ -117,6 +116,7 @@ function(link_all)
   target_link_libraries(UI PUBLIC SDL2::SDL2 glad imgui nfd)
   target_link_libraries(VertexBuffer PUBLIC glad)
   target_link_libraries(VertexArray PUBLIC glad)
+  target_link_libraries(Sandbox PUBLIC Camera Logger Model Physics Shader UI)
 
   if (UNIX)
     target_link_libraries(ElementBuffer PUBLIC glad)

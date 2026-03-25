@@ -15,6 +15,7 @@ std::shared_ptr<spdlog::logger> texture2D;
 std::shared_ptr<spdlog::logger> ui;
 std::shared_ptr<spdlog::logger> vertexArray;
 std::shared_ptr<spdlog::logger> vertexBuffer;
+std::shared_ptr<spdlog::logger> sandbox;
 
 void init() {
   camera = spdlog::stdout_color_mt("Camera");
@@ -29,6 +30,7 @@ void init() {
   ui = spdlog::stdout_color_mt("UI");
   vertexArray = spdlog::stdout_color_mt("VertexArray");
   vertexBuffer = spdlog::stdout_color_mt("VertexBuffer");
+  sandbox = spdlog::stdout_color_mt("Sandbox");
 
   spdlog::set_default_logger(engine);
 

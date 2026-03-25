@@ -52,7 +52,7 @@ void Engine::initEverything() {
   setOpenGLAttributes();
 
   m_Running = initSDL() && initWindow() && initOpenGLContext() && loadGLAD() &&
-              initUI() && initPhysics();
+              initUI() && initPhysics() && initSandbox();
 
   initGLViewPort();
 }
@@ -164,6 +164,11 @@ void Engine::initGLViewPort() {
   Logger::engine->info("Initializing OpenGL viewport...");
   glViewport(0, 0, m_WindowWidth, m_WindowHeight);
   Logger::engine->info("Successfully initialized OpenGL viewport.");
+}
+
+bool Engine::initSandbox() {
+  Logger::engine->info("Initializing Sandbox...");
+  return Sandbox::init();
 }
 
 void Engine::gameLoop() {

@@ -40,6 +40,7 @@ private:
   bool initUI();
   bool initPhysics();
   void initGLViewPort();
+  bool initSandbox();
 
   // Engine Loop
   void gameLoop();

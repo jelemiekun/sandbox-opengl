@@ -26,7 +26,7 @@ public:
   Shader();
   ~Shader();
 
-  void init(const char *sourcePath);
+  bool init(const char *sourcePath);
   void bind() const;
   void unbind() const;
   void setBool(const std::string &name, bool value);

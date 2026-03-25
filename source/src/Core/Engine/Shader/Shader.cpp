@@ -8,7 +8,7 @@ Shader::Shader() : usable(false) {}
 
 Shader::~Shader() { glDeleteProgram(ID); }
 
-void Shader::init(const char *sourcePath) {
+bool Shader::init(const char *sourcePath) {
   std::string vertexShaderSource =
       parseShaderSource(sourcePath, Shader_Type::Vertex);
   std::string fragmentShaderSource =
@@ -21,12 +21,13 @@ void Shader::init(const char *sourcePath) {
 
   if (vertexShader == 0 || fragmentShader == 0) {
     Logger::shader->error("Failed to create shader.");
-    return;
+    return false;
   } else {
     Logger::shader->info("Successfully creted vertex and fragment shader.");
   }
 
   createProgram(vertexShader, fragmentShader);
+  return true;
 }
 
 std::string Shader::parseShaderSource(const char *sourcePath,

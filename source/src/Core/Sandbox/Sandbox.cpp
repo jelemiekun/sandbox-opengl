@@ -1,10 +1,46 @@
 #include "Sandbox.h"
+#include "Logger.h"
 #include <SDL2/SDL_events.h>
+#include <memory>
 
-void Sandbox::init() {}
+static std::shared_ptr<spdlog::logger> logger;
 
-void Sandbox::handleInput(const SDL_Event &event) {}
+bool Sandbox::init() {
+  bool initSuccess = true;
+  {
+    logger = Logger::sandbox;
 
-void Sandbox::update(const double &deltatime) {}
+    logger->info("Initializing sandbox...");
+  }
 
-void Sandbox::render() {}
+  // Your code here...
+
+  //
+
+  {
+    if (initSuccess)
+      logger->info("Sandbox initialized successfully.");
+    else
+      logger->error("Sandbox failed to initialize.");
+
+    return initSuccess;
+  }
+}
+
+void Sandbox::handleInput(const SDL_Event &event) {
+  // Your code here...
+
+  //
+}
+
+void Sandbox::update(const double &deltatime) {
+  // Your code here...
+
+  //
+}
+
+void Sandbox::render() {
+  // Your code here...
+
+  //
+}

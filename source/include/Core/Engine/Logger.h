@@ -16,6 +16,7 @@ extern std::shared_ptr<spdlog::logger> texture2D;
 extern std::shared_ptr<spdlog::logger> ui;
 extern std::shared_ptr<spdlog::logger> vertexArray;
 extern std::shared_ptr<spdlog::logger> vertexBuffer;
+extern std::shared_ptr<spdlog::logger> sandbox;
 
 void init();
 void free();
