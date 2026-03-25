@@ -20,14 +20,8 @@ public:
   static UIVisibility uiVisibility;
 
   bool init(SDL_Window *window, SDL_GLContext glContext) const;
-  bool initImGuiWindowRenderSpace(const int &width, const int &height);
-  void resizeFramebuffer(const int &width, const int &height);
 
-  void createRootDockSpace();
   void createMainMenuBar();
-  void resetLayout();
-  void resetBitFieldsValues();
   void render();
-  void renderImGuiWindows();
   void free();
 };

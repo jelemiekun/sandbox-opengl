@@ -70,71 +70,6 @@ bool UI::init(SDL_Window *window, SDL_GLContext glContext) const {
   return initSuccess;
 }
 
-void UI::createRootDockSpace() {
-  // Get the ImGui IO object and assert that docking is enabled
-  ImGuiIO &io = ImGui::GetIO();
-  IM_ASSERT(io.ConfigFlags & ImGuiConfigFlags_DockingEnable);
-
-  // Get the main viewport (typically the full SDL/OpenGL window)
-  ImGuiViewport *viewport = ImGui::GetMainViewport();
-
-  // Ensure viewport is valid
-  if (!viewport) {
-    Logger::ui->error("No viewport was obtained.");
-    return;
-  }
-
-  // Set up the next window (the next ImGui::Begin which we will be our main
-  // dock space) to cover the entire viewport This ensures our dockspace fills
-  // the whole screen
-  ImGui::SetNextWindowPos(viewport->Pos);
-  ImGui::SetNextWindowSize(viewport->Size);
-  ImGui::SetNextWindowViewport(viewport->ID);
-
-  // Window flags for the host window:
-  // - No title bar, collapse, resize, or move
-  // - Doesn't steal focus or allow docking itself
-  static ImGuiWindowFlags window_flags =
-      ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
-      ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
-      ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNavFocus |
-      ImGuiWindowFlags_MenuBar;
-
-  // - PassthruCentralNode allows seeing background through the central node
-  static ImGuiDockNodeFlags dockspace_flags =
-      ImGuiDockNodeFlags_PassthruCentralNode;
-
-  // Remove next window (the next ImGui::Begin which we will be our main dock
-  // space) rounding and border for a clean full-screen look
-  ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
-  ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-
-  // Begin the host window that will contain the dockspace
-  // This window covers the entire viewport and acts as the “container” for
-  // docking other windows
-  ImGui::Begin("RootDoctSpaceWindow", nullptr, window_flags);
-
-  // Pop the two style vars we pushed so the next ImGui::Begin will have default
-  // style
-  ImGui::PopStyleVar(2);
-
-  // Create a unique ID for the dockspace
-  // What actually allows **other ImGui windows to dock into this area**.
-  static ImGuiID dockspace_id = ImGui::GetID(rootDockSpace);
-
-  // Create the actual dockspace inside the host window
-  // Other ImGui windows can now dock into this area
-  ImGui::DockSpace(dockspace_id, ImVec2(0.0f, 0.0f), dockspace_flags);
-
-  if (willResetLayout) {
-    willResetLayout = false;
-    resetLayout();
-    resetBitFieldsValues();
-  }
-
-  ImGui::End();
-}
-
 void UI::createMainMenuBar() {
   // TODO: Separate source file for all menu functions; So when shortcut is
   // invoked, it'll directly call the function
@@ -187,56 +122,15 @@ void UI::createMainMenuBar() {
   }
 }
 
-void UI::resetLayout() {
-  Logger::ui->info("Resetting layout...");
-  ImGuiID dockspace_id = ImGui::GetID(rootDockSpace);
-
-  ImGui::DockBuilderRemoveNode(dockspace_id); // clear any existing layout
-  ImGui::DockBuilderAddNode(
-      dockspace_id, ImGuiDockNodeFlags_DockSpace); // creates a new dock node
-  ImGui::DockBuilderSetNodeSize(dockspace_id, ImGui::GetMainViewport()->Size);
-
-  ImGuiID dock_top_id = dockspace_id;
-  ImGuiID dock_left_id = ImGui::DockBuilderSplitNode(
-      dock_top_id, ImGuiDir_Left, 0.20f, nullptr, &dock_top_id);
-  ImGuiID dock_right_id = ImGui::DockBuilderSplitNode(
-      dock_top_id, ImGuiDir_Right, 0.25f, nullptr, &dock_top_id);
-  ImGuiID dock_bottom_id = ImGui::DockBuilderSplitNode(
-      dock_top_id, ImGuiDir_Down, 0.25f, nullptr, &dock_top_id);
-
-  // TODO: Separate and bundle window names instead of hardcoding each
-  ImGui::DockBuilderDockWindow("Render Buffer", dock_top_id);
-  ImGui::DockBuilderDockWindow("Script Editor", dock_top_id);
-  ImGui::DockBuilderDockWindow("Left Panel", dock_left_id);
-  ImGui::DockBuilderDockWindow("Right Panel", dock_right_id);
-  ImGui::DockBuilderDockWindow("Right Panel 2", dock_right_id);
-  ImGui::DockBuilderDockWindow("Log", dock_bottom_id);
-
-  ImGui::DockBuilderFinish(dockspace_id);
-}
-
-void UI::resetBitFieldsValues() {
-  // Toggle enable all panels
-  Logger::ui->info("Resetting UI visibility bit fields values...");
-  uiVisibility.left_panel = 1;
-  uiVisibility.render_buffer = 1;
-  uiVisibility.script_editor = 1;
-  uiVisibility.right_panel = 1;
-  uiVisibility.right_panel_2 = 1;
-  uiVisibility.bottom_panel = 1;
-}
-
 void UI::render() {
   ImGui_ImplOpenGL3_NewFrame();
   ImGui_ImplSDL2_NewFrame();
   ImGui::NewFrame();
-  createRootDockSpace();
   createMainMenuBar();
 
   ImGuiIO &io = ImGui::GetIO();
 
   // ImGui::ShowDemoWindow();
-  renderImGuiWindows();
 
   ImGui::Render();
   ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
@@ -247,73 +141,6 @@ void UI::render() {
     ImGui::UpdatePlatformWindows();
     ImGui::RenderPlatformWindowsDefault();
     SDL_GL_MakeCurrent(backup_current_window, backup_current_context);
-  }
-}
-
-void UI::renderImGuiWindows() {
-  // TODO: Separate and bundle window names instead of hardcoding each
-
-  static bool open = false;
-
-  { // Left Panel
-    if (uiVisibility.left_panel) {
-      open = uiVisibility.left_panel;
-      ImGui::Begin("Left Panel", &open);
-      ImGui::Text("Reset Layout");
-      static int b_ResetLayout = 0;
-      if (ImGui::Button("Reset"))
-        b_ResetLayout++;
-      if (b_ResetLayout & 1) {
-        willResetLayout = true;
-        b_ResetLayout++;
-      }
-      ImGui::End();
-      uiVisibility.left_panel = open;
-    }
-  }
-
-  { // Top Panel
-    if (uiVisibility.render_buffer) {
-      open = uiVisibility.render_buffer;
-      ImGui::Begin("Render Buffer", &open);
-      ImGui::End();
-      uiVisibility.render_buffer = open;
-    }
-
-    if (uiVisibility.script_editor) {
-      open = uiVisibility.script_editor;
-      ImGui::Begin("Script Editor", &open);
-      ImGui::End();
-      uiVisibility.script_editor = open;
-    }
-  }
-
-  { // Right Panel
-    if (uiVisibility.right_panel) {
-      open = uiVisibility.right_panel;
-      ImGui::Begin("Right Panel", &open);
-      ImGui::Text("Meow!");
-      ImGui::End();
-      uiVisibility.right_panel = open;
-    }
-
-    if (uiVisibility.right_panel_2) {
-      open = uiVisibility.right_panel_2;
-      ImGui::Begin("Right Panel 2", &open);
-      ImGui::Text("...........");
-      ImGui::End();
-      uiVisibility.right_panel_2 = open;
-    }
-  }
-
-  { // Bottom Panel
-    if (uiVisibility.bottom_panel) {
-      open = uiVisibility.bottom_panel;
-      ImGui::Begin("Log", &open);
-      ImGui::Text("Event logs will show here...");
-      ImGui::End();
-      uiVisibility.bottom_panel = open;
-    }
   }
 }
 
