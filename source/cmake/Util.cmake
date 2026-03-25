@@ -82,6 +82,15 @@ function(create_source_libraries)
   message(STATUS "Source libraries created.")
 endfunction()
 
+function(create_sandbox)
+  message(STATUS "Initiating sandbox creation...")
+
+  add_subdirectory("${CMAKE_SOURCE_DIR}/src/Core/Sandbox")
+
+  message(STATUS "Sandbox creation processed.")
+
+endfunction()
+
 function(create_executables)
   message(STATUS "Creating executables...")
 
@@ -98,7 +107,7 @@ function(link_all)
 
   target_link_libraries(ShaderExe PUBLIC spdlog::spdlog SDL2::SDL2 Engine)
 
-  target_link_libraries(Engine PUBLIC SDL2::SDL2 glad UI Physics Logger)
+  target_link_libraries(Engine PUBLIC SDL2::SDL2 glad UI Physics Logger Sandbox)
   target_link_libraries(Camera PUBLIC SDL2::SDL2 glad glm::glm)
   target_link_libraries(imgui PUBLIC SDL2::SDL2)
   target_link_libraries(Mesh PUBLIC assimp::assimp glm::glm glad Shader )

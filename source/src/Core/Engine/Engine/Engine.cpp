@@ -1,6 +1,7 @@
 #include "Engine.h"
 #include "Logger.h"
 #include "Physics.h"
+#include "Sandbox.h"
 #include "UI.h"
 #include "backends/imgui_impl_sdl2.h"
 #include <SDL2/SDL.h>
@@ -202,6 +203,8 @@ void Engine::handleInput() {
       m_WindowHeight = event.window.data2;
     }
 
+    Sandbox::handleInput(event);
+
     ImGui_ImplSDL2_ProcessEvent(&event);
   }
 }
@@ -209,6 +212,7 @@ void Engine::handleInput() {
 void Engine::update() {
   calculateDeltaTime();
   physics->dynamicsWorld->stepSimulation(m_DeltaTime, 10);
+  Sandbox::update(m_DeltaTime);
 }
 
 void Engine::render() {
@@ -216,6 +220,7 @@ void Engine::render() {
   glClearColor(0.141176, 0.137255, 0.137255, 1.0f);
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
+  Sandbox::render();
   ui->render();
   SDL_GL_SwapWindow(m_Window);
 }
