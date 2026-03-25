@@ -9,22 +9,18 @@ bool Sandbox::init() {
   bool initSuccess = true;
   {
     logger = Logger::sandbox;
-
     logger->info("Initializing sandbox...");
   }
-
   // Your code here...
 
   //
-
   {
     if (initSuccess)
       logger->info("Sandbox initialized successfully.");
     else
       logger->error("Sandbox failed to initialize.");
-
-    return initSuccess;
   }
+  return initSuccess;
 }
 
 void Sandbox::handleInput(const SDL_Event &event) {
