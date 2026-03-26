@@ -31,6 +31,7 @@ void Model::syncSoftBodyVertices() {
   }
 }
 
+// TODO: gawing bool return value sa main branch
 void Model::loadModel(std::string const &path) {
   Assimp::Importer importer;
   const aiScene *scene = importer.ReadFile(
