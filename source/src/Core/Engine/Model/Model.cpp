@@ -31,7 +31,7 @@ void Model::syncSoftBodyVertices() {
   }
 }
 
-void Model::loadModel(std::string const &path) {
+bool Model::loadModel(std::string const &path) {
   Assimp::Importer importer;
   const aiScene *scene = importer.ReadFile(
       path, aiProcess_Triangulate | aiProcess_GenSmoothNormals |
@@ -40,13 +40,14 @@ void Model::loadModel(std::string const &path) {
   if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE ||
       !scene->mRootNode) {
     Logger::model->error("Error: ASSIMP::{}", importer.GetErrorString());
-    return;
+    return false;
   }
 
   directory = path.substr(0, path.find_last_of('/'));
   processNode(scene->mRootNode, scene, glm::mat4(1.0f));
 
   Logger::model->info("Successfully loaded model: {}", path);
+  return true;
 }
 
 void Model::processNode(aiNode *node, const aiScene *scene,

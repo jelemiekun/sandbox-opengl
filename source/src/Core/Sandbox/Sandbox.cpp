@@ -12,7 +12,8 @@ bool Sandbox::init() {
     logger->info("Initializing sandbox...");
   }
   // Your code here...
-
+  {
+  }
   //
   {
     if (initSuccess)
@@ -23,20 +24,23 @@ bool Sandbox::init() {
   return initSuccess;
 }
 
-void Sandbox::handleInput(const SDL_Event &event, SDL_Window *window) {
+void Sandbox::handleInput(SDL_Event &event, SDL_Window *window) {
   // Your code here...
-
+  {
+  }
   //
 }
 
 void Sandbox::update(const double &deltatime) {
   // Your code here...
-
+  {
+  }
   //
 }
 
 void Sandbox::render() {
   // Your code here...
-
+  {
+  }
   //
 }
